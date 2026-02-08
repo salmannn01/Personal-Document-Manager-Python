@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Personal Document Manager</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            color: #333;
+        }
+        .container {
+            background: linear-gradient(145deg, #ffffff, #f0f0f0);
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1), 0 0 20px rgba(255, 255, 255, 0.5);
+            width: 100%;
+            max-width: 650px;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        h1 {
+            text-align: center;
+            color: #4a4a4a;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .menu {
+            list-style: none;
+            padding: 0;
+            margin: 20px 0;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+        }
+        .menu li {
+            margin: 0;
+        }
+        .menu button {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(45deg, #007bff, #0056b3);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        .menu button:hover {
+            background: linear-gradient(45deg, #0056b3, #004085);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+        }
+        .form-section {
+            display: none;
+            margin-top: 30px;
+            animation: slideIn 0.4s ease-out;
+        }
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        .form-section.active {
+            display: block;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #555;
+        }
+        input[type="text"], textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            box-sizing: border-box;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+        }
+        input[type="text"]:focus, textarea:focus {
+            border-color: #007bff;
+            outline: none;
+            box-shadow: 0 0 8px rgba(0, 123, 255, 0.3);
+        }
+        textarea {
+            height: 120px;
+            resize: vertical;
+        }
+        .submit-btn {
+            padding: 12px 25px;
+            background: linear-gradient(45deg, #28a745, #218838);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        .submit-btn:hover {
+            background: linear-gradient(45deg, #218838, #1e7e34);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2);
+        }
+        .back-btn {
+            padding: 12px 25px;
+            background: linear-gradient(45deg, #6c757d, #545b62);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            margin-top: 10px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        .back-btn:hover {
+            background: linear-gradient(45deg, #545b62, #495057);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2);
+        }
+        .output {
+            margin-top: 20px;
+            padding: 15px;
+            background: linear-gradient(145deg, #e9ecef, #f8f9fa);
+            border-radius: 8px;
+            white-space: pre-wrap;
+            border-left: 5px solid #007bff;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.05);
+            min-height: 80px;
+        }
+        .output.success { border-left-color: #28a745; color: #155724; }
+        .output.error   { border-left-color: #dc3545; color: #721c24; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Personal Document Manager</h1>
+
+        <ul class="menu">
+            <li><button onclick="showForm('create-folder')">Create Folder</button></li>
+            <li><button onclick="showForm('delete-folder')">Delete Folder</button></li>
+            <li><button onclick="showForm('create-file')">Create Text File</button></li>
+            <li><button onclick="showForm('view-file')">View Text File</button></li>
+            <li><button onclick="showForm('delete-file')">Delete Text File</button></li>
+            <li><button onclick="showForm('list-folders')">List Folders</button></li>
+            <li><button onclick="showForm('list-files')">List Files in Folder</button></li>
+            <li><button onclick="alert('Goodbye!')">Exit</button></li>
+        </ul>
+
+        <!-- Create Folder -->
+        <div id="create-folder" class="form-section">
+            <h2>Create Folder</h2>
+            <form onsubmit="handleCreateFolder(event)">
+                <div class="form-group">
+                    <label for="folder-name">Folder Name:</label>
+                    <input type="text" id="folder-name" required>
+                </div>
+                <button type="submit" class="submit-btn">Create</button>
+                <button type="button" class="back-btn" onclick="showMenu()">Back</button>
+            </form>
+            <div id="create-folder-output" class="output"></div>
+        </div>
+
+        <!-- Delete Folder -->
+        <div id="delete-folder" class="form-section">
+            <h2>Delete Folder</h2>
+            <form onsubmit="handleDeleteFolder(event)">
+                <div class="form-group">
+                    <label for="delete-folder-name">Folder Name:</label>
+                    <input type="text" id="delete-folder-name" required>
+                </div>
+                <button type="submit" class="submit-btn">Delete</button>
+                <button type="button" class="back-btn" onclick="showMenu()">Back</button>
+            </form>
+            <div id="delete-folder-output" class="output"></div>
+        </div>
+
+        <!-- Create File -->
+        <div id="create-file" class="form-section">
+            <h2>Create Text File</h2>
+            <form onsubmit="handleCreateFile(event)">
+                <div class="form-group">
+                    <label for="file-folder">Folder Name:</label>
+                    <input type="text" id="file-folder" required>
+                </div>
+                <div class="form-group">
+                    <label for="file-name">File Name (without .txt):</label>
+                    <input type="text" id="file-name" required>
+                </div>
+                <div class="form-group">
+                    <label for="file-content">File Content:</label>
+                    <textarea id="file-content" required></textarea>
+                </div>
+                <button type="submit" class="submit-btn">Create</button>
+                <button type="button" class="back-btn" onclick="showMenu()">Back</button>
+            </form>
+            <div id="create-file-output" class="output"></div>
+        </div>
+
+        <!-- View File -->
+        <div id="view-file" class="form-section">
+            <h2>View Text File</h2>
+            <form onsubmit="handleViewFile(event)">
+                <div class="form-group">
+                    <label for="view-folder">Folder Name:</label>
+                    <input type="text" id="view-folder" required>
+                </div>
+                <div class="form-group">
+                    <label for="view-file-name">File Name (without .txt):</label>
+                    <input type="text" id="view-file-name" required>
+                </div>
+                <button type="submit" class="submit-btn">View</button>
+                <button type="button" class="back-btn" onclick="showMenu()">Back</button>
+            </form>
+            <div id="view-file-output" class="output"></div>
+        </div>
+
+        <!-- Delete File -->
+        <div id="delete-file" class="form-section">
+            <h2>Delete Text File</h2>
+            <form onsubmit="handleDeleteFile(event)">
+                <div class="form-group">
+                    <label for="del-folder">Folder Name:</label>
+                    <input type="text" id="del-folder" required>
+                </div>
+                <div class="form-group">
+                    <label for="del-file-name">File Name (without .txt):</label>
+                    <input type="text" id="del-file-name" required>
+                </div>
+                <button type="submit" class="submit-btn">Delete</button>
+                <button type="button" class="back-btn" onclick="showMenu()">Back</button>
+            </form>
+            <div id="delete-file-output" class="output"></div>
+        </div>
+
+        <!-- List Folders -->
+        <div id="list-folders" class="form-section">
+            <h2>List All Folders</h2>
+            <button onclick="handleListFolders()" class="submit-btn">List Folders</button>
+            <button type="button" class="back-btn" onclick="showMenu()">Back</button>
+            <div id="list-folders-output" class="output"></div>
+        </div>
+
+        <!-- List Files in Folder -->
+        <div id="list-files" class="form-section">
+            <h2>List Files in Folder</h2>
+            <form onsubmit="handleListFiles(event)">
+                <div class="form-group">
+                    <label for="list-folder">Folder Name:</label>
+                    <input type="text" id="list-folder" required>
+                </div>
+                <button type="submit" class="submit-btn">List Files</button>
+                <button type="button" class="back-btn" onclick="showMenu()">Back</button>
+            </form>
+            <div id="list-files-output" class="output"></div>
+        </div>
+    </div>
+
+    <script>
+        function showForm(formId) {
+            document.querySelectorAll('.form-section').forEach(s => s.classList.remove('active'));
+            document.getElementById(formId).classList.add('active');
+            // Clear previous outputs when opening new form
+            document.querySelectorAll('.output').forEach(el => el.textContent = '');
+        }
+
+        function showMenu() {
+            document.querySelectorAll('.form-section').forEach(s => s.classList.remove('active'));
+        }
+
+        function showResult(outputId, message, isSuccess = true) {
+            const output = document.getElementById(outputId);
+            output.textContent = message;
+            output.className = 'output ' + (isSuccess ? 'success' : 'error');
+        }
+
+        // ──────────────────────────────────────────────────────────────
+
+        async function handleCreateFolder(event) {
+            event.preventDefault();
+            const name = document.getElementById('folder-name').value.trim();
+            if (!name) return;
+
+            try {
+                const res = await fetch('/create_folder', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: `folder-name=${encodeURIComponent(name)}`
+                });
+                const data = await res.json();
+                showResult('create-folder-output', data.message, data.status === 'success');
+                if (data.status === 'success') document.getElementById('folder-name').value = '';
+            } catch (err) {
+                showResult('create-folder-output', 'Network error occurred', false);
+            }
+        }
+
+        async function handleDeleteFolder(event) {
+            event.preventDefault();
+            const name = document.getElementById('delete-folder-name').value.trim();
+            if (!name) return;
+
+            if (!confirm(`Are you sure you want to delete folder "${name}"?`)) return;
+
+            try {
+                const res = await fetch('/delete_folder', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: `delete-folder-name=${encodeURIComponent(name)}`
+                });
+                const data = await res.json();
+                showResult('delete-folder-output', data.message, data.status === 'success');
+                if (data.status === 'success') document.getElementById('delete-folder-name').value = '';
+            } catch {
+                showResult('delete-folder-output', 'Network error occurred', false);
+            }
+        }
+
+        async function handleCreateFile(event) {
+            event.preventDefault();
+            const folder = document.getElementById('file-folder').value.trim();
+            const name = document.getElementById('file-name').value.trim();
+            const content = document.getElementById('file-content').value;
+
+            if (!folder || !name) return;
+
+            try {
+                const res = await fetch('/create_file', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: `file-folder=${encodeURIComponent(folder)}&file-name=${encodeURIComponent(name)}&file-content=${encodeURIComponent(content)}`
+                });
+                const data = await res.json();
+                showResult('create-file-output', data.message, data.status === 'success');
+                if (data.status === 'success') {
+                    document.getElementById('file-folder').value = '';
+                    document.getElementById('file-name').value = '';
+                    document.getElementById('file-content').value = '';
+                }
+            } catch {
+                showResult('create-file-output', 'Network error occurred', false);
+            }
+        }
+
+        async function handleViewFile(event) {
+            event.preventDefault();
+            const folder = document.getElementById('view-folder').value.trim();
+            const name = document.getElementById('view-file-name').value.trim();
+
+            if (!folder || !name) return;
+
+            try {
+                const res = await fetch('/view_file', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: `view-folder=${encodeURIComponent(folder)}&view-file-name=${encodeURIComponent(name)}`
+                });
+                const data = await res.json();
+                showResult('view-file-output', data.message, data.status === 'success');
+                if (data.status === 'success') {
+                    document.getElementById('view-folder').value = '';
+                    document.getElementById('view-file-name').value = '';
+                }
+            } catch {
+                showResult('view-file-output', 'Network error occurred', false);
+            }
+        }
+
+        async function handleDeleteFile(event) {
+            event.preventDefault();
+            const folder = document.getElementById('del-folder').value.trim();
+            const name = document.getElementById('del-file-name').value.trim();
+
+            if (!folder || !name) return;
+
+            if (!confirm(`Delete file "${name}.txt" from "${folder}"?`)) return;
+
+            try {
+                const res = await fetch('/delete_file', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: `del-folder=${encodeURIComponent(folder)}&del-file-name=${encodeURIComponent(name)}`
+                });
+                const data = await res.json();
+                showResult('delete-file-output', data.message, data.status === 'success');
+                if (data.status === 'success') {
+                    document.getElementById('del-folder').value = '';
+                    document.getElementById('del-file-name').value = '';
+                }
+            } catch {
+                showResult('delete-file-output', 'Network error occurred', false);
+            }
+        }
+
+        async function handleListFolders() {
+            try {
+                const res = await fetch('/list_folders');
+                const data = await res.json();
+                showResult('list-folders-output', data.message, data.status === 'success');
+            } catch {
+                showResult('list-folders-output', 'Network error occurred', false);
+            }
+        }
+
+        async function handleListFiles(event) {
+            event.preventDefault();
+            const folder = document.getElementById('list-folder').value.trim();
+            if (!folder) return;
+
+            try {
+                const res = await fetch('/list_files', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: `list-folder=${encodeURIComponent(folder)}`
+                });
+                const data = await res.json();
+                showResult('list-files-output', data.message, data.status === 'success');
+                if (data.status === 'success') document.getElementById('list-folder').value = '';
+            } catch {
+                showResult('list-files-output', 'Network error occurred', false);
+            }
+        }
+    </script>
+</body>
+</html>
